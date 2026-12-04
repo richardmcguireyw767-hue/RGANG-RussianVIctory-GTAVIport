@@ -24,13 +24,13 @@ ICON_PATH = BUNDLE_DIR / "rgang.ico" if (BUNDLE_DIR / "rgang.ico").exists() else
 
 _PORTABLE_DIR = APP_DIR / "3pbg"
 _FALLBACK_DIR = Path(r"C:\Users\Fix\Downloads\codefloe.com--trustno1--darner")
-VICTORY_DIR = _PORTABLE_DIR if (_PORTABLE_DIR / "darner.exe").exists() else _FALLBACK_DIR
+VICTORY_DIR = _PORTABLE_DIR if (_PORTABLE_DIR / "3pbg.exe").exists() else _FALLBACK_DIR
 PLAY_RIG = VICTORY_DIR / "scripts" / "play-rig.ps1"
-VICTORY_EXE = VICTORY_DIR / "darner.exe"
+VICTORY_EXE = VICTORY_DIR / "3pbg.exe"
 LEILA_CFG = Path(os.environ.get("APPDATA", "")) / "Leila" / "config.json"
 GAME_EXE = APP_DIR / "game_scarlett_master.exe"
-LOCAL_VICTORY = Path(os.environ.get("LOCALAPPDATA", "")) / "darner"
-VICTORY_SETTINGS = LOCAL_VICTORY / "darner-settings.txt"
+LOCAL_VICTORY = Path(os.environ.get("LOCALAPPDATA", "")) / "3pbg"
+VICTORY_SETTINGS = LOCAL_VICTORY / "3pbg-settings.txt"
 LOGS_DIR = LOCAL_VICTORY / "logs"
 
 DISCORD_CLIENT_ID = "1101146038091403314"
@@ -103,18 +103,18 @@ def sync_victory_settings(cfg: dict) -> None:
     ctrl_val = {"Keyboard": "keyboard", "DualSense": "dualsense"}.get(cfg["controls"], "gamepad")
     mnk_val = "1" if cfg["controls"] == "Keyboard" else ""
     updates = {
-        "DARNER_MENU_PRESET": "custom",
-        "DARNER_MENU_CONSOLE": cfg["console"],
-        "DARNER_MENU_RES": cfg["res"] if cfg["res"] in ("1440", "1080to1440", "4k") else "1440",
-        "DARNER_MENU_DLSS": cfg["dlss"],
-        "DARNER_MENU_RT": "hardware" if cfg["ray_tracing"] else "off",
-        "DARNER_MENU_FPS": cfg["fps"],
-        "DARNER_MENU_FRAMEGEN": cfg["framegen"],
-        "DARNER_DLSS_PRESET": cfg["dlss_preset"],
-        "DARNER_CONTROLS": ctrl_val,
-        "DARNER_MNK": mnk_val,
-        "DARNER_HW_RT": "1" if cfg["ray_tracing"] else "0",
-        "DARNER_CARD_STEPS": cfg["card_steps"],
+        "3PBG_MENU_PRESET": "custom",
+        "3PBG_MENU_CONSOLE": cfg["console"],
+        "3PBG_MENU_RES": cfg["res"] if cfg["res"] in ("1440", "1080to1440", "4k") else "1440",
+        "3PBG_MENU_DLSS": cfg["dlss"],
+        "3PBG_MENU_RT": "hardware" if cfg["ray_tracing"] else "off",
+        "3PBG_MENU_FPS": cfg["fps"],
+        "3PBG_MENU_FRAMEGEN": cfg["framegen"],
+        "3PBG_DLSS_PRESET": cfg["dlss_preset"],
+        "3PBG_CONTROLS": ctrl_val,
+        "3PBG_MNK": mnk_val,
+        "3PBG_HW_RT": "1" if cfg["ray_tracing"] else "0",
+        "3PBG_CARD_STEPS": cfg["card_steps"],
     }
     try:
         lines = VICTORY_SETTINGS.read_text(encoding="ascii", errors="ignore").splitlines() if VICTORY_SETTINGS.exists() else []
@@ -210,7 +210,7 @@ def file_sha256_short(path: Path) -> str:
 
 def find_game_gui_window() -> bool:
     found = False
-    keywords = ("russian victory", "darner", "victory", "leonida", "leila", "grand theft auto")
+    keywords = ("russian victory", "3pbg", "victory", "leonida", "leila", "grand theft auto")
     WNDENUMPROC = ctypes.WINFUNCTYPE(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p)
     user32 = ctypes.windll.user32
 
@@ -1277,7 +1277,7 @@ class RGangLauncher(QtWidgets.QWidget):
 
         ex, el = self._make_card()
         lt = QtWidgets.QLabel("Extra switches (comma-separated)"); lt.setStyleSheet("font-weight: bold;")
-        ld = QtWidgets.QLabel("Example: DARNER_TEXTURE_ROOM_PERCENT=78,DARNER_TEXTURE_SOFT_MB=4096"); ld.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 10px;")
+        ld = QtWidgets.QLabel("Example: 3PBG_TEXTURE_ROOM_PERCENT=78,3PBG_TEXTURE_SOFT_MB=4096"); ld.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 10px;")
         self.ed_extra = QtWidgets.QLineEdit()
         el.addWidget(lt); el.addWidget(ld); el.addWidget(self.ed_extra)
         lay.addWidget(ex)
@@ -1320,7 +1320,7 @@ class RGangLauncher(QtWidgets.QWidget):
             self.cb_ao.setCurrentText("2")
             self.sw_sharpen.setChecked(True)
             self.sw_memory_split.setChecked(True)
-            self.ed_extra.setText("DARNER_TEXTURE_ROOM_PERCENT=80,DARNER_TEXTURE_SOFT_MB=4096,DARNER_VRAM_BUDGET_MB=9600")
+            self.ed_extra.setText("3PBG_TEXTURE_ROOM_PERCENT=80,3PBG_TEXTURE_SOFT_MB=4096,3PBG_VRAM_BUDGET_MB=9600")
         elif "1440p Ultra" in choice:
             self.seg_console.set_value("Series X")
             self.cb_res.setCurrentText("1080to1440")
@@ -1335,7 +1335,7 @@ class RGangLauncher(QtWidgets.QWidget):
             self.cb_ao.setCurrentText("2")
             self.sw_sharpen.setChecked(True)
             self.sw_memory_split.setChecked(True)
-            self.ed_extra.setText("DARNER_TEXTURE_ROOM_PERCENT=80,DARNER_TEXTURE_SOFT_MB=4096,DARNER_VRAM_BUDGET_MB=9800")
+            self.ed_extra.setText("3PBG_TEXTURE_ROOM_PERCENT=80,3PBG_TEXTURE_SOFT_MB=4096,3PBG_VRAM_BUDGET_MB=9800")
         elif "Max Graphics" in choice:
             self.seg_console.set_value("Series X"); self.cb_res.setCurrentText("1080to1440"); self.cb_dlss.setCurrentText("quality"); self.cb_dlss_preset.setCurrentText("k"); self.cb_framegen.setCurrentText("3"); self.cb_fps.setCurrentText("1000"); self.cb_cores.setCurrentText("pcores"); self.sw_rt.setChecked(True); self.cb_card_steps.setCurrentText("1"); self.sw_memory_split.setChecked(True); self.ed_extra.setText("")
         elif "Native" in choice:
@@ -1502,43 +1502,43 @@ class RGangLauncher(QtWidgets.QWidget):
             sync_victory_settings(self.cfg)
             ctrl_val = {"Keyboard": "keyboard", "DualSense": "dualsense"}.get(self.cfg["controls"], "gamepad")
             sets = [
-                f"DARNER_CONTROLS={ctrl_val}",
-                f"DARNER_MNK={'1' if self.cfg['controls'] == 'Keyboard' else ''}",
-                f"DARNER_DLSS_PRESET={self.cfg['dlss_preset']}",
-                f"DARNER_AMBIENT={self.cfg['ambient']}",
-                f"DARNER_SHADOW_LIFT={self.cfg['shadow_lift']:.2f}",
-                f"DARNER_PROBE_NEUTRAL={'0.3' if self.cfg['probe_neutral'] else '0'}",
-                f"DARNER_AMBIENT_SPECULAR={'1' if self.cfg['ambient_specular'] else '0'}",
-                f"DARNER_NAN_SCRUB={'1' if self.cfg['nan_scrub'] else '0'}",
-                f"DARNER_INDIRECT_REST={'0' if self.cfg['indirect_rest_fix'] else '1'}",
-                f"DARNER_CARD_STEPS={self.cfg['card_steps']}",
-                f"DARNER_HW_RT={'1' if self.cfg['ray_tracing'] else '0'}",
-                "DARNER_GPU_DETILE=0",
-                "DARNER_MESH_REST=off",
-                "DARNER_ASYNC_SUBMIT=1",
-                "DARNER_SCREEN_WAIT_MS=0",
-                "DARNER_PIPELINE_WORKERS=6",
-                "DARNER_PRESENT_PACE=1",
-                f"DARNER_DISCORD_RPC={'1' if self.cfg.get('discord_rpc', True) else '0'}",
-                f"DARNER_DISCORD_CLIENT_ID={DISCORD_CLIENT_ID}",
+                f"3PBG_CONTROLS={ctrl_val}",
+                f"3PBG_MNK={'1' if self.cfg['controls'] == 'Keyboard' else ''}",
+                f"3PBG_DLSS_PRESET={self.cfg['dlss_preset']}",
+                f"3PBG_AMBIENT={self.cfg['ambient']}",
+                f"3PBG_SHADOW_LIFT={self.cfg['shadow_lift']:.2f}",
+                f"3PBG_PROBE_NEUTRAL={'0.3' if self.cfg['probe_neutral'] else '0'}",
+                f"3PBG_AMBIENT_SPECULAR={'1' if self.cfg['ambient_specular'] else '0'}",
+                f"3PBG_NAN_SCRUB={'1' if self.cfg['nan_scrub'] else '0'}",
+                f"3PBG_INDIRECT_REST={'0' if self.cfg['indirect_rest_fix'] else '1'}",
+                f"3PBG_CARD_STEPS={self.cfg['card_steps']}",
+                f"3PBG_HW_RT={'1' if self.cfg['ray_tracing'] else '0'}",
+                "3PBG_GPU_DETILE=0",
+                "3PBG_MESH_REST=off",
+                "3PBG_ASYNC_SUBMIT=1",
+                "3PBG_SCREEN_WAIT_MS=0",
+                "3PBG_PIPELINE_WORKERS=6",
+                "3PBG_PRESENT_PACE=1",
+                f"3PBG_DISCORD_RPC={'1' if self.cfg.get('discord_rpc', True) else '0'}",
+                f"3PBG_DISCORD_CLIENT_ID={DISCORD_CLIENT_ID}",
             ]
             if self.cfg["framegen"] == "0":
-                sets.append("DARNER_FRAMEGEN=0")
+                sets.append("3PBG_FRAMEGEN=0")
             if self.cfg.get("memory_split", True):
                 sets.extend([
-                    "DARNER_CARD_ALL=0",
-                    "DARNER_INPLACE_VIEW=2",
-                    "DARNER_INPLACE=3",
-                    "DARNER_CARD_BUFFERS_MIN_KB=64",
-                    "DARNER_SLOT_EVICT=1",
-                    "DARNER_SAMPLED_EVICT=1",
+                    "3PBG_CARD_ALL=0",
+                    "3PBG_INPLACE_VIEW=2",
+                    "3PBG_INPLACE=3",
+                    "3PBG_CARD_BUFFERS_MIN_KB=64",
+                    "3PBG_SLOT_EVICT=1",
+                    "3PBG_SAMPLED_EVICT=1",
                 ])
             if self.cfg["extra_set"]:
                 sets.extend([s.strip() for s in self.cfg["extra_set"].split(",") if s.strip()])
             res_arg = self.cfg["res"] if self.cfg["res"] in ("auto", "1440", "1080to1440", "4k") else "auto"
             args = [
                 "powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(PLAY_RIG),
-                "-Darner", self.cfg["victory_exe"], "-Dlss", self.cfg["dlss"], "-Res", res_arg,
+                "-ThreePbg", self.cfg["victory_exe"], "-Dlss", self.cfg["dlss"], "-Res", res_arg,
                 "-FrameGen", self.cfg["framegen"], "-Fps", self.cfg["fps"], "-Cores", self.cfg["cores"],
                 "-Preload", self.cfg["preload"], "-Set", ",".join(sets),
             ]
@@ -1562,7 +1562,7 @@ class RGangLauncher(QtWidgets.QWidget):
                 err_txt = f"Process exited early with code {rc}."
                 try:
                     if LOGS_DIR.exists():
-                        logs = sorted(LOGS_DIR.glob("darner-play-*.log"), key=lambda p: p.stat().st_mtime, reverse=True)
+                        logs = sorted(LOGS_DIR.glob("3pbg-play-*.log"), key=lambda p: p.stat().st_mtime, reverse=True)
                         if logs:
                             errs = [l for l in logs[0].read_text(encoding="utf-8", errors="ignore").splitlines()[-40:] if "ERROR" in l or "panic" in l]
                             if errs:
@@ -1600,7 +1600,7 @@ class RGangLauncher(QtWidgets.QWidget):
         try:
             if not LOGS_DIR.exists():
                 return
-            logs = sorted(LOGS_DIR.glob("darner-play-*.log"), key=lambda p: p.stat().st_mtime, reverse=True)
+            logs = sorted(LOGS_DIR.glob("3pbg-play-*.log"), key=lambda p: p.stat().st_mtime, reverse=True)
             if not logs:
                 return
             tail = logs[0].read_text(encoding="utf-8", errors="ignore").splitlines()[-40:]
