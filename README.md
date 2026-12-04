@@ -1,38 +1,38 @@
 # RGANG — GTA VI PC Port (3pbg & RGANG Launcher)
 
-Оптимизированный рантайм **3pbg** и лаунчер **RGANG Launcher** для запуска сборки GTA VI (game_scarlett_master.exe) на ПК.
+Optimized **3pbg** runtime and **RGANG Launcher** for running the GTA VI (game_scarlett_master.exe) build on PC.
 
 ---
 
-## Быстрый старт (Установка и запуск)
+## Quick Start (Installation & Launch)
 
-1. **Скачай установщик**
-   Перейди в раздел **[Releases](https://github.com/richardmcguireyw767-hue/RGANG-RussianVIctory-GTAVIport/releases)** и скачай 3pbg-Setup.exe.
+1. **Download the installer**
+   Go to **[Releases](https://github.com/richardmcguireyw767-hue/RGANG-RussianVIctory-GTAVIport/releases)** and download 3pbg-Setup.exe.
 
-2. **Установи в папку с игрой**
-   - Запусти 3pbg-Setup.exe (никаких дополнительных файлов рядом с ним не требуется).
-   - Нажми **Browse** и выбери папку с игрой, где находится game_scarlett_master.exe.
-   - Нажми **Install** — установщик распакует RGANG-Launcher.exe и папку 3pbg (3pbg.exe, скрипты и конфиги).
+2. **Install into your game folder**
+   - Run 3pbg-Setup.exe (standalone installer — no extra files required next to it).
+   - Click **Browse** and select the game directory containing game_scarlett_master.exe.
+   - Click **Install** — the installer will extract RGANG-Launcher.exe and the 3pbg folder (3pbg.exe, scripts, and configs).
 
-3. **Настрой пресет и запусти игру**
-   - Запусти RGANG-Launcher.exe (можно сразу нажать **Launch** в окне установщика после завершения).
-   - Выбери подходящий пресет производительности/графики, разрешение, режим DLSS / Frame Generation и тип управления.
-   - Нажми **LAUNCH** для старта игры.
-
----
-
-## Управление в игре
-
-- **F1** — внутриигровое меню настроек 3pbg (смена пресетов, графики, лимита FPS и т.д.).
-- **F3** — оверлей статистики (FPS, время кадра, загрузка памяти).
+3. **Select your preset and launch**
+   - Open RGANG-Launcher.exe (or click **Launch** directly in the installer once finished).
+   - Choose your preferred performance/graphics preset, resolution, DLSS / Frame Generation mode, and input controls.
+   - Click **LAUNCH** to start the game.
 
 ---
 
-## Структура репозитория
+## In-Game Controls
 
-- launcher/ — исходный код RGANG-Launcher и установщика 3pbg-Setup (PyQt5).
+- **F1** — Open the in-game 3pbg settings menu (presets, graphics, FPS cap, etc.).
+- **F3** — Toggle the performance stats overlay (FPS, frame time, memory usage).
+
+---
+
+## Repository Structure
+
+- launcher/ — Source code for RGANG-Launcher and 3pbg-Setup (PyQt5).
 - 
-ust/ — исходный код рантайма 3pbg.
+ust/ — Source code for the 3pbg runtime.
 
 ---
 
