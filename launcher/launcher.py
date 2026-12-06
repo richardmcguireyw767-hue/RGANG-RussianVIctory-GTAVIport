@@ -10,6 +10,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.request
 import uuid
 import wave
 import winsound
@@ -32,6 +33,10 @@ GAME_EXE = APP_DIR / "game_scarlett_master.exe"
 LOCAL_VICTORY = Path(os.environ.get("LOCALAPPDATA", "")) / "3pbg"
 VICTORY_SETTINGS = LOCAL_VICTORY / "3pbg-settings.txt"
 LOGS_DIR = LOCAL_VICTORY / "logs"
+
+PORT_VERSION_FILE = _PORTABLE_DIR / "version.txt"
+DEFAULT_PORT_VERSION = "2.0.0"
+REMOTE_VERSION_URL = "https://raw.githubusercontent.com/richardmcguireyw767-hue/RGANG-RussianVIctory-GTAVIport/main/VERSION/version.json"
 
 DISCORD_CLIENT_ID = "1101146038091403314"
 
@@ -253,7 +258,7 @@ class DiscordRPC:
         _, length = struct.unpack("<II", hdr)
         return self._pipe.read(length)
 
-    def start(self, client_id: str, details: str = "Grand Therf Auto VI", state: str = "In launcher 3pbg port", image_key: str = "gta6"):
+    def start(self, client_id: str, details: str = "جراند ثفت أوتو VI", state: str = "In launcher 3pbg port — Benjamin Netanyahu Edition", image_key: str = "gta6"):
         cid = (client_id or "").strip()
         if not cid:
             return
@@ -716,6 +721,8 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{
 """
 
 class RGangLauncher(QtWidgets.QWidget):
+    update_status_sig = QtCore.pyqtSignal(str, str)
+
     def __init__(self):
         super().__init__()
         self.setWindowFlags(QtCore.Qt.FramelessWindowHint | QtCore.Qt.Window)
@@ -769,6 +776,80 @@ class RGangLauncher(QtWidgets.QWidget):
         self._grad_timer = QtCore.QTimer(self)
         self._grad_timer.timeout.connect(self._step_gradient)
         self._grad_timer.start(33)
+
+        self.update_status_sig.connect(self._on_update_status)
+        threading.Thread(target=self._check_port_updates, daemon=True).start()
+
+    @staticmethod
+    def _local_port_version() -> str:
+        try:
+            if PORT_VERSION_FILE.exists():
+                v = PORT_VERSION_FILE.read_text(encoding="utf-8").strip()
+                if v:
+                    return v
+        except Exception:
+            pass
+        return DEFAULT_PORT_VERSION
+
+    @staticmethod
+    def _ver_tuple(v: str) -> tuple[int, ...]:
+        nums = []
+        for part in v.strip().lstrip("vV").split("."):
+            digits = "".join(ch for ch in part if ch.isdigit())
+            nums.append(int(digits) if digits else 0)
+        return tuple(nums)
+
+    def _on_update_status(self, text: str, color: str) -> None:
+        try:
+            self.lbl_ver.setText(text)
+            self.lbl_ver.setStyleSheet(f"color: {color}; font-size: 10px; padding-left: 8px;")
+        except Exception:
+            pass
+
+    def _check_port_updates(self) -> None:
+        try:
+            local_v = self._local_port_version()
+            self.update_status_sig.emit(f"v{local_v} • checking...", TEXT_MUTED)
+            req = urllib.request.Request(REMOTE_VERSION_URL, headers={"User-Agent": "rgang-updater"})
+            with urllib.request.urlopen(req, timeout=8) as r:
+                manifest = json.loads(r.read().decode("utf-8"))
+            remote_v = str(manifest.get("version", "")).strip()
+            if not remote_v or self._ver_tuple(remote_v) <= self._ver_tuple(local_v):
+                self.update_status_sig.emit(f"v{local_v} • up to date", GREEN)
+                return
+            self.update_status_sig.emit(f"Updating v{local_v} -> v{remote_v}...", CYAN)
+            for item in manifest.get("files", []):
+                rel = str(item.get("path", "")).strip()
+                url = str(item.get("url", "")).strip()
+                want_sha = str(item.get("sha256", "")).strip().lower()
+                if not rel or not url:
+                    continue
+                target = (APP_DIR / rel).resolve()
+                if APP_DIR.resolve() not in target.parents and target != APP_DIR.resolve():
+                    continue
+                target.parent.mkdir(parents=True, exist_ok=True)
+                tmp = target.with_suffix(target.suffix + ".tmp")
+                h = hashlib.sha256()
+                dreq = urllib.request.Request(url, headers={"User-Agent": "rgang-updater"})
+                with urllib.request.urlopen(dreq, timeout=120) as dr, open(tmp, "wb") as out:
+                    while True:
+                        chunk = dr.read(262144)
+                        if not chunk:
+                            break
+                        out.write(chunk)
+                        h.update(chunk)
+                if want_sha and h.hexdigest().lower() != want_sha:
+                    tmp.unlink(missing_ok=True)
+                    raise ValueError(f"Checksum mismatch for {rel}")
+                os.replace(tmp, target)
+            PORT_VERSION_FILE.parent.mkdir(parents=True, exist_ok=True)
+            PORT_VERSION_FILE.write_text(remote_v, encoding="utf-8")
+            self.update_status_sig.emit(f"v{remote_v} • updated!", GREEN)
+        except Exception:
+            try:
+                self.update_status_sig.emit(f"v{self._local_port_version()} • 3pbg Edition", TEXT_MUTED)
+            except Exception:
+                pass
 
     def _step_gradient(self) -> None:
         if self.isVisible() and not self.isMinimized():
@@ -901,12 +982,12 @@ class RGangLauncher(QtWidgets.QWidget):
             self.page_map[name] = idx
             sl.addWidget(b)
         sl.addStretch()
-        lbl_ver = QtWidgets.QLabel("v1.0.2.1  •  3pbg Edition")
-        lbl_ver.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 10px; padding-left: 8px;")
+        self.lbl_ver = QtWidgets.QLabel(f"v{self._local_port_version()}  •  3pbg Edition")
+        self.lbl_ver.setStyleSheet(f"color: {TEXT_MUTED}; font-size: 10px; padding-left: 8px;")
         lbl_tg = QtWidgets.QLabel(f'<a href="https://t.me/AntiHyp3Train" style="color:{GOLD}; text-decoration:none;">TG: @AntiHyp3Train</a>')
         lbl_tg.setOpenExternalLinks(True)
         lbl_tg.setStyleSheet("font-size: 10px; font-weight: bold; padding-left: 8px;")
-        sl.addWidget(lbl_ver)
+        sl.addWidget(self.lbl_ver)
         sl.addWidget(lbl_tg)
         ws_lay.addWidget(side)
 
@@ -1273,7 +1354,7 @@ class RGangLauncher(QtWidgets.QWidget):
         self.sw_nan = self._add_switch_row(lay, "NaN Pixel Scrub", "Cleans NaN/infinity pixels from translated shaders.")
         self.sw_indirect_fix = self._add_switch_row(lay, "Outdoor Anti-Flicker", "Stops outdoor draw drops.")
         self.sw_memory_split = self._add_switch_row(lay, "Smart RAM / VRAM Split", "Splits Xbox unified memory across RAM & VRAM (INPLACE_VIEW=2, INPLACE=3, SLOT_EVICT=1).")
-        self.sw_discord_rpc = self._add_switch_row(lay, "Discord Rich Presence", "Shows 'Grand Therf Auto VI' in Discord (in launcher and in-game).")
+        self.sw_discord_rpc = self._add_switch_row(lay, "Discord Rich Presence", "Shows 'جراند ثفت أوتو VI — Benjamin Netanyahu Edition' in Discord (in launcher and in-game).")
 
         ex, el = self._make_card()
         lt = QtWidgets.QLabel("Extra switches (comma-separated)"); lt.setStyleSheet("font-weight: bold;")
@@ -1413,8 +1494,8 @@ class RGangLauncher(QtWidgets.QWidget):
         if self.cfg.get("discord_rpc", True):
             self.rpc.start(
                 DISCORD_CLIENT_ID,
-                details="Grand Therf Auto VI",
-                state="In launcher 3pbg port",
+                details="جراند ثفت أوتو VI",
+                state="In launcher 3pbg port — Benjamin Netanyahu Edition",
                 image_key=self.cfg.get("discord_image", "gta6"),
             )
         else:
@@ -1497,56 +1578,43 @@ class RGangLauncher(QtWidgets.QWidget):
         self._enter_load_mode()
 
         try:
-            if not PLAY_RIG.exists():
-                raise FileNotFoundError(f"play-rig.ps1 not found at {PLAY_RIG}")
+            exe_path = Path(self.cfg.get("victory_exe", str(VICTORY_EXE)))
+            if not exe_path.exists():
+                exe_path = VICTORY_EXE
+            if not exe_path.exists():
+                raise FileNotFoundError(f"3pbg.exe not found at {exe_path}")
+            if not GAME_EXE.exists():
+                raise FileNotFoundError(f"game_scarlett_master.exe not found at {GAME_EXE}")
             sync_victory_settings(self.cfg)
             ctrl_val = {"Keyboard": "keyboard", "DualSense": "dualsense"}.get(self.cfg["controls"], "gamepad")
-            sets = [
-                f"3PBG_CONTROLS={ctrl_val}",
-                f"3PBG_MNK={'1' if self.cfg['controls'] == 'Keyboard' else ''}",
-                f"3PBG_DLSS_PRESET={self.cfg['dlss_preset']}",
-                f"3PBG_AMBIENT={self.cfg['ambient']}",
-                f"3PBG_SHADOW_LIFT={self.cfg['shadow_lift']:.2f}",
-                f"3PBG_PROBE_NEUTRAL={'0.3' if self.cfg['probe_neutral'] else '0'}",
-                f"3PBG_AMBIENT_SPECULAR={'1' if self.cfg['ambient_specular'] else '0'}",
-                f"3PBG_NAN_SCRUB={'1' if self.cfg['nan_scrub'] else '0'}",
-                f"3PBG_INDIRECT_REST={'0' if self.cfg['indirect_rest_fix'] else '1'}",
-                f"3PBG_CARD_STEPS={self.cfg['card_steps']}",
-                f"3PBG_HW_RT={'1' if self.cfg['ray_tracing'] else '0'}",
-                "3PBG_GPU_DETILE=0",
-                "3PBG_MESH_REST=off",
-                "3PBG_ASYNC_SUBMIT=1",
-                "3PBG_SCREEN_WAIT_MS=0",
-                "3PBG_PIPELINE_WORKERS=6",
-                "3PBG_PRESENT_PACE=1",
-                f"3PBG_DISCORD_RPC={'1' if self.cfg.get('discord_rpc', True) else '0'}",
-                f"3PBG_DISCORD_CLIENT_ID={DISCORD_CLIENT_ID}",
-            ]
+            env = os.environ.copy()
+            env.update({
+                "3PBG_GAME_DIR": str(APP_DIR),
+                "3PBG_CONTROLS": ctrl_val,
+                "3PBG_MNK": "1" if self.cfg["controls"] == "Keyboard" else "0",
+                "3PBG_DLSS_PRESET": self.cfg["dlss_preset"],
+                "3PBG_AMBIENT": self.cfg["ambient"],
+                "3PBG_SHADOW_LIFT": f"{self.cfg['shadow_lift']:.2f}",
+                "3PBG_PROBE_NEUTRAL": "0.3" if self.cfg["probe_neutral"] else "0",
+                "3PBG_AMBIENT_SPECULAR": "1" if self.cfg["ambient_specular"] else "0",
+                "3PBG_NAN_SCRUB": "1" if self.cfg["nan_scrub"] else "0",
+                "3PBG_INDIRECT_REST": "0" if self.cfg["indirect_rest_fix"] else "1",
+                "3PBG_CARD_STEPS": self.cfg["card_steps"],
+                "3PBG_HW_RT": "1" if self.cfg["ray_tracing"] else "0",
+                "3PBG_DISCORD_RPC": "1" if self.cfg.get("discord_rpc", True) else "0",
+                "3PBG_DISCORD_CLIENT_ID": DISCORD_CLIENT_ID,
+            })
             if self.cfg["framegen"] == "0":
-                sets.append("3PBG_FRAMEGEN=0")
-            if self.cfg.get("memory_split", True):
-                sets.extend([
-                    "3PBG_CARD_ALL=0",
-                    "3PBG_INPLACE_VIEW=2",
-                    "3PBG_INPLACE=3",
-                    "3PBG_CARD_BUFFERS_MIN_KB=64",
-                    "3PBG_SLOT_EVICT=1",
-                    "3PBG_SAMPLED_EVICT=1",
-                ])
+                env["3PBG_FRAMEGEN"] = "0"
             if self.cfg["extra_set"]:
-                sets.extend([s.strip() for s in self.cfg["extra_set"].split(",") if s.strip()])
-            res_arg = self.cfg["res"] if self.cfg["res"] in ("auto", "1440", "1080to1440", "4k") else "auto"
-            args = [
-                "powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(PLAY_RIG),
-                "-ThreePbg", self.cfg["victory_exe"], "-Dlss", self.cfg["dlss"], "-Res", res_arg,
-                "-FrameGen", self.cfg["framegen"], "-Fps", self.cfg["fps"], "-Cores", self.cfg["cores"],
-                "-Preload", self.cfg["preload"], "-Set", ",".join(sets),
-            ]
-            if self.cfg["console"] == "series-s":
-                args.append("-SeriesS")
-            if self.cfg["framegen"] == "0":
-                args.append("-NoFrameGen")
-            self.proc = subprocess.Popen(args, cwd=str(APP_DIR), creationflags=subprocess.CREATE_NEW_CONSOLE)
+                for item in self.cfg["extra_set"].split(","):
+                    if "=" in item:
+                        k, v = item.split("=", 1)
+                        if k.strip():
+                            env[k.strip()] = v.strip()
+            console_arg = "series-s" if self.cfg["console"] == "series-s" else "series-x"
+            args = [str(exe_path), "run", str(GAME_EXE), "--execute", "--console", console_arg]
+            self.proc = subprocess.Popen(args, cwd=str(APP_DIR), env=env, creationflags=subprocess.CREATE_NEW_CONSOLE)
             self.run_start = time.time()
             self.lbl_fg_val.setText(f"{self.cfg['fps']} FPS")
             self.rpc.clear()

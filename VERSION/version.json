@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "build_date": "2026-12-06",
+  "notes": "New larp-based 3pbg runtime with RGANG F1/F10 menu and icon",
+  "files": [
+    {
+      "path": "3pbg/3pbg.exe",
+      "url": "https://raw.githubusercontent.com/richardmcguireyw767-hue/RGANG-RussianVIctory-GTAVIport/main/VERSION/3pbg.exe",
+      "sha256": "32ae91a28df71628ae7a6f1e4415f8974e34db08b3b19191654aaa5d3b7f1209"
+    }
+  ]
+}
